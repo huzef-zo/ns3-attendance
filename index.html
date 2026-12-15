@@ -1404,7 +1404,7 @@ function renderDash() {
   const req = settings.requiredPct;
   const pct = s.total.held ? s.total.att / s.total.held * 100 : null;
   const perWeekTotal = Object.values(s.perWeek).reduce((a, b) => a + b, 0);
-  const all = absLeft(s.total.held, s.total.att, perWeekTotal * settings.weeks - s.total.noclass);
+  // Keep the full scheduled semester as the requirement denominator. A no-class\n  // mark removes that meeting from held attendance, but must not reduce the\n  // student's fixed absence allowance (e.g. 12/15 required still allows 3).\n  const all = absLeft(s.total.held, s.total.att, perWeekTotal * settings.weeks);
   const unlog = s.total.held - s.total.att - s.total.miss;
   const heroAbsCls = all.left < 0 ? 'b' : (all.left <= 2 && s.total.held > 0 ? 'w' : '');
   const absNum = all.left < 0 ? '\u2212' + (-all.left) : all.left;
@@ -1413,7 +1413,7 @@ function renderDash() {
     const c = s.courses[id] || { held: 0, att: 0, miss: 0, noclass: 0 };
     const p = c.held ? c.att / c.held * 100 : null;
     const pw = s.perWeek[id] || 0;
-    const a = absLeft(c.held, c.att, pw * settings.weeks - c.noclass);
+    // No-class meetings are not absences and do not shrink the planned\n    // semester denominator or the course's allowed-absence count.\n    const a = absLeft(c.held, c.att, pw * settings.weeks);
     const un = c.held - c.att - c.miss;
     const chip = a.left < 0
       ? `<span class="chip c-bad">${icon('alert')}over by ${-a.left}</span>`
